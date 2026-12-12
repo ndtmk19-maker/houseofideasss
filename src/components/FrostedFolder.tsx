@@ -191,55 +191,7 @@ function pose(L: Layout, S: Motion, lift: number) {
 }
 // #endregion
 
-const NOISE =
-  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>\")"
-
-// House of Ideas palette: the original's teal glass re-mixed toward the night violet; paper warm, ink the site's ink.
-const CSS =
-  '.ffl-root{position:relative;overflow:hidden;width:100%;background:var(--ffl-bg);color:#ece7f3;font-family:var(--font-sans);-webkit-font-smoothing:antialiased;isolation:isolate}' +
-  '.ffl-root img{max-width:none}' +
-  '.ffl-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(52% 46% at 50% 47%,color-mix(in srgb,var(--ffl-tint) 16%,transparent),transparent 72%)}' +
-  '.ffl-rig{position:absolute;inset:0;perspective:1900px}' +
-  '.ffl-shell{position:absolute;left:0;top:0;perspective:2600px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
-  '.ffl-back{position:absolute;inset:0;z-index:1;border-radius:3px 11px 11px 3px;background:linear-gradient(180deg,color-mix(in srgb,var(--ffl-tint) 46%,#140a24),#1a0d2e 34%,#0f0819 70%,color-mix(in srgb,var(--ffl-tint) 52%,#140a24));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ffl-tint) 46%,transparent),0 40px 80px -30px rgba(0,0,0,.8)}' +
-  '.ffl-tab{position:absolute;z-index:1;left:100%;top:52%;width:3.6%;height:25%;margin-left:-1px;border-radius:0 7px 7px 0;background:linear-gradient(180deg,color-mix(in srgb,var(--ffl-tint) 62%,#140a24),color-mix(in srgb,var(--ffl-tint) 36%,#140a24));box-shadow:inset -1px 0 0 color-mix(in srgb,var(--ffl-tint) 70%,#fff)}' +
-  '.ffl-paper{position:absolute;z-index:1;border-radius:2px;background:linear-gradient(180deg,#ece6f2,#ddd4e8);box-shadow:0 0 0 1px rgba(30,12,50,.12),0 6px 16px -8px rgba(0,0,0,.5)}' +
-  ".ffl-ruled:after{content:'';position:absolute;inset:9% 11% 12%;background:repeating-linear-gradient(180deg,transparent 0 3.2%,rgba(60,30,90,.11) 3.2% 3.5%)}" +
-  '.ffl-sheet{position:absolute;left:0;top:0;z-index:2;display:block;color:inherit;text-decoration:none}' +
-  '.ffl-in{position:absolute;inset:0;display:flex;flex-direction:column;padding:var(--ffl-m);background:var(--ffl-paper);border-radius:2px;box-shadow:0 0 0 1px rgba(30,12,50,.16),0 10px 24px -10px rgba(0,0,0,.62);transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .38s}' +
-  '.ffl-photo{position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:#1d1629}' +
-  '.ffl-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}' +
-  '.ffl-cap{flex:none;display:grid;grid-template-columns:1fr auto;column-gap:8px;row-gap:3px;align-items:baseline;padding-top:var(--ffl-m);color:#17121f;font-size:var(--ffl-c);line-height:1.25}' +
-  '.ffl-name{font-family:var(--font-display);font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-  '.ffl-code{font-family:var(--font-mono);font-size:.78em;letter-spacing:.12em;text-transform:uppercase;color:#7f11e0;white-space:nowrap}' +
-  '.ffl-det{grid-column:1 / -1;font-size:.86em;color:#5d5469;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-  '.ffl-open .ffl-sheet:hover .ffl-in,.ffl-open .ffl-sheet:focus-visible .ffl-in{transform:translateY(-8px);box-shadow:0 0 0 2px #ffd524,0 26px 44px -14px rgba(0,0,0,.7)}' +
-  '.ffl-sheet:focus-visible{outline:none}' +
-  '.ffl-cover{position:absolute;z-index:3;top:0;bottom:0;right:0;border-radius:2px 11px 11px 2px;' +
-  'background:linear-gradient(90deg,color-mix(in srgb,var(--ffl-tint) 30%,transparent),transparent 9%,transparent 93%,color-mix(in srgb,var(--ffl-tint) 26%,transparent)),' +
-  'linear-gradient(180deg,color-mix(in srgb,var(--ffl-tint) 50%,rgba(40,12,70,.5)),rgba(30,10,52,.9) 18%,rgba(14,6,26,.95) 56%,rgba(24,9,44,.9) 80%,color-mix(in srgb,var(--ffl-tint) 60%,rgba(26,10,46,.7)));' +
-  '-webkit-backdrop-filter:blur(7px) saturate(1.15);backdrop-filter:blur(7px) saturate(1.15);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ffl-tint) 62%,transparent),inset 0 0 46px color-mix(in srgb,var(--ffl-tint) 20%,transparent)}' +
-  ".ffl-cover:before{content:'';position:absolute;inset:0;border-radius:inherit;background-image:NOISE_URL;opacity:.11;mix-blend-mode:overlay;pointer-events:none}" +
-  '.ffl-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 22%,rgba(242,232,255,var(--ffl-fl)) 50%,transparent 78%),radial-gradient(60% 46% at var(--ffl-lx) var(--ffl-ly),rgba(236,224,255,.26),rgba(236,224,255,.06) 46%,transparent 70%)}' +
-  '.ffl-face{position:absolute;inset:0}' +
-  '.ffl-head{position:absolute;left:13.5%;top:30.5%;display:grid;row-gap:.9em;text-transform:uppercase;font-family:var(--font-mono);font-size:var(--ffl-s);letter-spacing:.24em;line-height:1;color:rgba(236,231,243,.86)}' +
-  '.ffl-title{margin:0 0 .25em;font-family:var(--font-display);font-size:var(--ffl-t);font-weight:300;letter-spacing:.18em;color:#fff}' +
-  '.ffl-head p{margin:0}' +
-  '.ffl-gold{color:#ffd524}' +
-  '.ffl-foot{position:absolute;left:13.5%;right:8%;bottom:4.2%;display:flex;align-items:center;justify-content:space-between;gap:6%}' +
-  '.ffl-foot p{margin:0;flex:none;text-transform:uppercase;font-family:var(--font-mono);font-size:var(--ffl-s);letter-spacing:.24em;line-height:1;color:rgba(236,231,243,.8)}' +
-  '.ffl-mark{flex:0 1 54%;min-width:0;height:auto;display:block;overflow:visible}' +
-  '.ffl-logo{position:absolute;right:9%;top:7%;width:15%;height:auto;opacity:.92;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}' +
-  '.ffl-spine{position:absolute;z-index:4;left:0;top:0;bottom:0;border-radius:3px 0 0 3px;pointer-events:none;background:linear-gradient(90deg,rgba(250,246,255,.92),rgba(214,196,240,.62) 30%,rgba(244,238,252,.74) 34%,rgba(190,160,230,.5) 63%,rgba(238,230,250,.6) 67%,rgba(160,120,220,.36));box-shadow:inset 1px 0 0 rgba(254,252,255,.8),-10px 0 26px -12px rgba(200,170,250,.4)}' +
-  '.ffl-pclip{position:absolute;left:5.6%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}' +
-  '.ffl-bclip{position:absolute;z-index:9;left:0;top:0;overflow:visible;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}' +
-  '.ffl-hint{position:absolute;left:0;right:0;margin:0 auto;width:max-content;display:flex;align-items:center;gap:.9em;padding:0 14px;border:0;background:none;cursor:pointer;color:rgba(236,231,243,.7);font-family:var(--font-mono);font-size:11px;line-height:1;letter-spacing:.24em;text-transform:uppercase;transition:color .25s}' +
-  '.ffl-hint:hover{color:#ffd524}' +
-  '.ffl-hint:focus-visible{outline:2px solid #ffd524;outline-offset:2px}' +
-  '.ffl-hint i{display:block;width:6px;height:6px;background:#ffd524;box-shadow:0 0 10px #ffd524}' +
-  '@media (prefers-reduced-motion:reduce){.ffl-in,.ffl-hint{transition:none}.ffl-open .ffl-sheet:hover .ffl-in{transform:none}}'
-
-const STYLE = CSS.replace('NOISE_URL', NOISE)
+// Frosted Folder CSS rules are statically bundled in src/index.css to avoid runtime <style> injection reflows.
 
 export default function FrostedFolder({
   title = 'Events',
@@ -458,7 +410,6 @@ export default function FrostedFolder({
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
     >
-      <style dangerouslySetInnerHTML={{ __html: STYLE }} />
       <div className="ffl-glow" aria-hidden="true" />
       <div className="ffl-rig" style={{ visibility: L ? 'visible' : 'hidden' }}>
         <div ref={shellRef} className="ffl-shell" style={{ width: fw, height: fh }} onClick={() => toggle()} onPointerEnter={onHover(1)} onPointerLeave={onHover(0)}>
@@ -514,7 +465,7 @@ export default function FrostedFolder({
           <div ref={coverRef} className="ffl-cover" style={{ left: SPINE * 100 + '%', transformOrigin: '0 50%' }}>
             <div className="ffl-sheen" aria-hidden="true" />
             <div ref={faceRef} className="ffl-face">
-              <img src={`${import.meta.env.BASE_URL}brand/hoi-logo.svg`} alt="" aria-hidden="true" className="ffl-logo" />
+              <img src={`${import.meta.env.BASE_URL}brand/hoi-logo.svg`} width={141} height={195} alt="" aria-hidden="true" className="ffl-logo" />
               <div className="ffl-head">
                 <h3 className="ffl-title">{title}</h3>
                 {subtitle ? <p>{subtitle}</p> : null}

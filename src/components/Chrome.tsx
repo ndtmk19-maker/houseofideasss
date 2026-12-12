@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { CLUB, NAV, SOCIALS } from '../config'
 import { cn } from '../lib/cn'
-import { stopScroll, useWorld } from '../scroll/smooth'
+import { stopScroll, useWorld } from '../scroll/runtime'
 import { world } from '../world/store'
 import { LogoMark } from './Logo'
 
@@ -117,7 +117,7 @@ function MenuPanel({ open, close }: { open: boolean; close: () => void }) {
           ))}
         </ol>
         <div className="flex flex-col justify-end gap-10 border-t hairline pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
-          <LogoMark className="w-24" />
+          <LogoMark className="w-24 h-auto" />
           <div>
             <p className="t-eyebrow mb-3 text-mute">Contact</p>
             <a href={`mailto:${CLUB.email}`} className="block text-lg break-all hover:text-gold">
