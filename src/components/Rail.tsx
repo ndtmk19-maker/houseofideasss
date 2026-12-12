@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '../lib/cn'
-import { scrollToTarget, useAct } from '../scroll/runtime'
+import { scrollToTarget, useAct } from '../scroll/smooth'
 
 /**
  * The waypoint rail (VIC ENP `src/components/Rail.tsx`): a dot per act, a lit line running to the current one, the act's

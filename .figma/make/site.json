@@ -1,14 +1,10 @@
 {
-  "description": "House of Ideas, the scientific club of the University of Algiers 3: events, workshops, trainings and six departments turning students' ideas into projects.",
+  "description": "Explore a club’s story and identity through an introduction and a vertically arranged photo gallery, making its people and activities easy to discover.",
   "robots": {
     "index": false
   },
   "accessibility": {
     "addBypassLinks": false,
     "ignoreReducedMotion": false
-  },
-  "title": "House of Ideas \u00b7 Turning your ideas into projects",
-  "icons": {
-    "icon": "/favicon.png"
   }
 }

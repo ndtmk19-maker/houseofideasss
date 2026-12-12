@@ -1,11 +1,16 @@
-import { Component, lazy, Suspense, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Component, lazy, Suspense, type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router'
 import { Chrome } from './components/Chrome'
+import { CursorBadge } from './components/CursorBadge'
 import { Footer } from './components/Footer'
-import { IS_MOBILE } from './lib/device'
-import { useMedia } from './lib/motion'
+import { Rail } from './components/Rail'
+import EventPage from './pages/EventPage'
+import EventsPage from './pages/EventsPage'
 import Home from './pages/Home'
-import { refresh, scrollToTarget, startScroll } from './scroll/runtime'
+import NotFound from './pages/NotFound'
+import WorkshopsPage from './pages/WorkshopsPage'
+import { usePauseOffscreen } from './lib/phone'
+import { refresh, scrollToTarget, startScroll } from './scroll/smooth'
 import { detectTier, type Tier } from './world/tier'
 
 // Two layers (VIC ENP docs/architecture.md): the content layer is plain DOM and works on its own, with the 3D chunk
@@ -27,28 +32,21 @@ class WorldBoundary extends Component<{ onFail: () => void; children: ReactNode 
   }
 }
 
-const World = lazy(() => (IS_MOBILE ? import('./world/World.mobile') : import('./world/World')))
-const Rail = lazy(() => import('./components/Rail').then((m) => ({ default: m.Rail })))
-const CursorBadge = lazy(() => import('./components/CursorBadge').then((m) => ({ default: m.CursorBadge })))
-
-const EventsPage = lazy(() => import('./pages/EventsPage'))
-const EventPage = lazy(() => import('./pages/EventPage'))
-const WorkshopsPage = lazy(() => import('./pages/WorkshopsPage'))
-const NotFound = lazy(() => import('./pages/NotFound'))
-
+const World = lazy(() => import('./world/World'))
+// Phones (tier 1) draw the same world from a worker (world/offscreen) so the main thread stays free; desktop keeps
+// World.tsx as is. Each loads only its own chunk; a phone whose browser cannot run WebGL in a worker falls back to World.
+const WorldMobile = lazy(() => import('./world/offscreen/WorldMobile'))
 const TIER = detectTier()
-
-if (typeof window !== 'undefined') {
-  document.documentElement.classList.toggle('is-mobile', IS_MOBILE)
-  if (IS_MOBILE && TIER > 0) {
-    // Collapse the 3-hop network waterfall on mobile by prefetching the WebGL engine and 3D logo GLB in parallel.
-    void import('./world/World.mobile')
-    void import('./world/model').then((m) => m.loadLogoModel())
-  } else if (!IS_MOBILE) {
-    void import('./components/Rail')
-    void import('./components/CursorBadge')
-  }
+// The phone's world worker is spawned the moment the world is requested, alongside its small host chunk rather than
+// after it, so the phone's world starts as early as the desktop one does.
+let earlyWorker: Worker | null = null
+const spawnWorld = () => new Worker(new URL('./world/offscreen/engine.worker.ts', import.meta.url), { type: 'module' })
+const takeWorker = () => {
+  const w = earlyWorker ?? spawnWorld()
+  earlyWorker = null
+  return w
 }
+const OFFSCREEN = typeof Worker !== 'undefined' && typeof HTMLCanvasElement !== 'undefined' && 'transferControlToOffscreen' in HTMLCanvasElement.prototype
 
 function useReveal(key: string) {
   useEffect(() => {
@@ -75,45 +73,32 @@ function useReveal(key: string) {
 
 function Routed({ tier }: { tier: Tier }) {
   const { pathname, hash } = useLocation()
-  const showRail = useMedia('(min-width: 1024px)')
-  const mounted = useRef(false)
   useReveal(pathname)
+  usePauseOffscreen(pathname)
   useLayoutEffect(() => {
     if (hash) {
-      mounted.current = true
       const t = setTimeout(() => {
         const el = document.getElementById(hash.slice(1))
         if (el) scrollToTarget(el)
       }, 60)
       return () => clearTimeout(t)
     }
-    if (!mounted.current) {
-      mounted.current = true
-      if (!IS_MOBILE) requestAnimationFrame(() => refresh())
-      return
-    }
     scrollToTarget(0, true)
-    if (!IS_MOBILE) requestAnimationFrame(() => refresh())
+    requestAnimationFrame(() => refresh())
   }, [pathname, hash])
   const home = pathname === '/' || pathname === ''
   return (
     <>
       <Chrome />
-      {home && (!IS_MOBILE || showRail) && (
-        <Suspense fallback={null}>
-          <Rail />
-        </Suspense>
-      )}
+      {home && <Rail />}
       <main id="main" className="content">
-        <Suspense fallback={<div className="min-h-[100svh]" />}>
-          <Routes>
-            <Route path="/" element={<Home still={tier === 0} />} />
-            <Route path="/events" element={<EventsPage />} />
-            <Route path="/events/:id" element={<EventPage />} />
-            <Route path="/workshops" element={<WorkshopsPage />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
+        <Routes>
+          <Route path="/" element={<Home still={tier === 0} />} />
+          <Route path="/events" element={<EventsPage />} />
+          <Route path="/events/:id" element={<EventPage />} />
+          <Route path="/workshops" element={<WorkshopsPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </main>
       <Footer />
     </>
@@ -122,8 +107,8 @@ function Routed({ tier }: { tier: Tier }) {
 
 export default function App() {
   const [tier, setTier] = useState<Tier>(TIER)
+  const [offscreen, setOffscreen] = useState(TIER === 1 && OFFSCREEN)
   const [mount, setMount] = useState(false)
-  const canHover = useMedia('(any-hover: hover)')
 
   useEffect(() => {
     const html = document.documentElement
@@ -132,8 +117,19 @@ export default function App() {
     if (tier === 0) html.classList.add('w-lit')
     // the hero's copy waits for the logo to gather, at most a few seconds
     const t = setTimeout(() => html.classList.add('w-lit'), tier === 0 ? 0 : 4200)
-    const raf = requestAnimationFrame(() => requestAnimationFrame(() => setMount(true)))
-    return () => (clearTimeout(t), cancelAnimationFrame(raf))
+    const raf = requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (tier === 1 && offscreen && !earlyWorker) earlyWorker = spawnWorld()
+        setMount(true)
+      }),
+    )
+    return () => {
+      clearTimeout(t)
+      cancelAnimationFrame(raf)
+      // a worker spawned for a world that never mounted (the page dropped to the still tier) is let go
+      earlyWorker?.terminate()
+      earlyWorker = null
+    }
   }, [tier])
 
   useEffect(() => startScroll(), [])
@@ -145,24 +141,32 @@ export default function App() {
       </a>
       {tier > 0 && mount && (
         <WorldBoundary onFail={() => setTier(0)}>
-          <Suspense fallback={null}>
+        <Suspense fallback={null}>
+          {offscreen ? (
+            <WorldMobile
+              tier={tier as 1 | 2}
+              onReady={() => document.documentElement.classList.add('w-ready')}
+              onLit={() => document.documentElement.classList.add('w-lit')}
+              onLost={() => setTier(0)}
+              onFail={() => setTier(0)}
+              onUnsupported={() => setOffscreen(false)}
+              takeWorker={takeWorker}
+            />
+          ) : (
             <World
               tier={tier as 1 | 2}
               onReady={() => document.documentElement.classList.add('w-ready')}
               onLit={() => document.documentElement.classList.add('w-lit')}
               onLost={() => setTier(0)}
             />
-          </Suspense>
+          )}
+        </Suspense>
         </WorldBoundary>
       )}
       <div className="fx vignette" aria-hidden="true" />
       <div className="fx grain" aria-hidden="true" />
       <Routed tier={tier} />
-      {(!IS_MOBILE || canHover) && (
-        <Suspense fallback={null}>
-          <CursorBadge />
-        </Suspense>
-      )}
+      <CursorBadge />
     </BrowserRouter>
   )
 }

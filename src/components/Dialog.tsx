@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { stopScroll } from '../scroll/runtime'
+import { stopScroll } from '../scroll/smooth'
 
 /** A modal panel that wipes in from the right (Micro Club's dialog motion), Escape and backdrop to close, focus kept inside. */
 export function Dialog({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {

@@ -1,7 +1,7 @@
 import { ArrowUp, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { CLUB, NAV, SOCIALS } from '../config'
-import { scrollToTarget } from '../scroll/runtime'
+import { scrollToTarget } from '../scroll/smooth'
 import { LogoMark } from './Logo'
 
 /** Micro Club's footer grid (site-footer: hairline tiles for contact and socials), in the night of the page. */

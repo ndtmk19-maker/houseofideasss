@@ -16,6 +16,12 @@ type Range = { id: string; start: number; end: number; el: HTMLElement }
 let ranges: Range[] = []
 let lenis: Lenis | null = null
 
+// Every scroll frame stays light: the opaque acts are measured with the ranges instead of read back from layout each
+// frame, and the progress hairline gets its value directly instead of through a custom property on <html>, which
+// restyled the whole document per frame.
+let covers: { top: number; bottom: number }[] = []
+let bars: HTMLElement[] = []
+
 const abs = (el: Element) => el.getBoundingClientRect().top + scrollY
 
 function measure() {
@@ -25,6 +31,11 @@ function measure() {
     if (el.hasAttribute('data-pin')) return { id: el.dataset.act!, start: top, end: top + el.offsetHeight - vh, el }
     return { id: el.dataset.act!, start: top - vh / 2, end: top + el.offsetHeight - vh / 2, el }
   })
+  covers = [...document.querySelectorAll<HTMLElement>('[data-cover]')].map((el) => {
+    const r = el.getBoundingClientRect()
+    return { top: r.top + scrollY, bottom: r.bottom + scrollY }
+  })
+  bars = [...document.querySelectorAll<HTMLElement>('.progress')]
 }
 
 function follow() {
@@ -35,13 +46,12 @@ function follow() {
   for (const r of ranges) if (y >= r.start - 1) cur = r
   world.act = cur?.id ?? 'top'
   world.progress = cur ? Math.min(1, Math.max(0, (y - cur.start) / Math.max(1, cur.end - cur.start))) : 0
-  // an opaque act over the whole screen: the world rests
-  world.covered = [...document.querySelectorAll<HTMLElement>('[data-cover]')].some((el) => {
-    const r = el.getBoundingClientRect()
-    return r.top <= 0 && r.bottom >= vh
-  })
   const doc = document.documentElement
-  doc.style.setProperty('--scroll', String(y / Math.max(1, doc.scrollHeight - vh)))
+  // an opaque act over the whole screen: the world rests
+  world.covered = covers.some((c) => c.top - y <= 0 && c.bottom - y >= vh)
+  if (!bars.length || bars.some((b) => !b.isConnected)) bars = [...document.querySelectorAll<HTMLElement>('.progress')]
+  const v = String(y / Math.max(1, doc.scrollHeight - vh))
+  for (const b of bars) b.style.setProperty('--scroll', v)
   notify()
 }
 

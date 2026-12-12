@@ -14,6 +14,8 @@ export const world = {
   pointer: { x: 0, y: 0, on: false },
   /** An opaque act covers the whole screen (the light act, the footer): the render loop idles. */
   covered: false,
+  /** A page asked for a still background (the events page): the world holds its last frame. */
+  frozen: false,
   /** performance.now() of a tap (phones) and where, in NDC, for its ripple; -1 when none. */
   tap: -1,
   tapAt: { x: 0, y: 0 },

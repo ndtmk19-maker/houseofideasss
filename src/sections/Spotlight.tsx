@@ -4,7 +4,6 @@ import { Link } from 'react-router'
 import { Img } from '../components/Img'
 import { Peel } from '../components/Peel'
 import { cld } from '../lib/cld'
-import { IS_MOBILE } from '../lib/device'
 import { useClubData } from '../lib/data'
 import { longDate } from '../lib/dates'
 import { world } from '../world/store'
@@ -30,21 +29,7 @@ export function Spotlight({ still }: { still: boolean }) {
       const stage = frame.current!.closest('[data-stage]')?.getBoundingClientRect()
       world.photo = { cx: r.left + r.width / 2, cy: r.top - (stage?.top ?? 0) + r.height / 2, w: r.width, h: r.height }
     }
-    let io: IntersectionObserver | null = null
-    if (IS_MOBILE && frame.current) {
-      io = new IntersectionObserver(
-        (entries) => {
-          if (entries[0]?.isIntersecting) {
-            measure()
-            io?.disconnect()
-          }
-        },
-        { rootMargin: '400px 0px' },
-      )
-      io.observe(frame.current)
-    } else {
-      measure()
-    }
+    measure()
     const ro = new ResizeObserver(measure)
     addEventListener('resize', measure)
     if (frame.current) ro.observe(frame.current)
@@ -54,7 +39,6 @@ export function Spotlight({ still }: { still: boolean }) {
     }
     world.listeners.add(scrub)
     return () => {
-      io?.disconnect()
       ro.disconnect()
       removeEventListener('resize', measure)
       world.listeners.delete(scrub)
