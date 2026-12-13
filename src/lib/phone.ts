@@ -4,7 +4,10 @@ import { useEffect } from 'react'
  * Phones, by the same rule the world's tiers use (src/world/tier.ts): a narrow screen or a coarse pointer. Read once,
  * like the tier, so rotating a phone never swaps code paths mid-visit.
  */
-export const PHONE = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 767px), (pointer: coarse)').matches
+export const PHONE =
+  typeof matchMedia !== 'undefined' &&
+  (matchMedia('(max-width: 767px)').matches ||
+    (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches))
 
 /**
  * On phones, the endless loops (the partners' marquee rows, the reviews' reel) wait while their box is well off screen.
