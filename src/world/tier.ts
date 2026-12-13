@@ -25,7 +25,7 @@ export function detectTier(): Tier {
   const nav = navigator as Nav
   if (!hasWebGL()) return 0
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || nav.connection?.saveData) return 0
-  if (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) return 0
+  if (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) return 1
   return matchMedia('(max-width: 767px), (pointer: coarse)').matches ? 1 : 2
 }
 
