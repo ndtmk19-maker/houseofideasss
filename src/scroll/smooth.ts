@@ -2,7 +2,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { useSyncExternalStore } from 'react'
-import { REDUCE } from '../lib/motion'
+import { isReduced } from '../lib/motion'
 import { notify, world } from '../world/store'
 
 // The scroll engine. Adapted from VIC ENP `src/scroll/smooth.ts`: Lenis smooths the wheel, GSAP's ticker drives Lenis's
@@ -62,7 +62,7 @@ export function refresh() {
 }
 
 export function startScroll() {
-  const reduce = matchMedia(REDUCE).matches
+  const reduce = isReduced()
   if (!reduce) {
     lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95, anchors: { offset: -24 }, prevent: (n) => !!n.closest?.('[role="dialog"], [data-lenis-prevent]') })
     lenis.on('scroll', () => {

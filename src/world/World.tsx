@@ -52,6 +52,7 @@ import { ring, watchTaps } from './ripple'
 import { world } from './store'
 import { BUDGET, LADDER, nextRung, startRung, type Budget, type Tier } from './tier'
 import { DEPARTMENTS } from '../content/departments'
+import { isReduced } from '../lib/motion'
 
 // The world layer: one canvas fixed behind the whole page, one WebGL context, one field of points that holds a
 // formation per act, driven by the score, plus the solid 3D logo. Adapted from VIC ENP `src/world/World.tsx` (the
@@ -472,7 +473,7 @@ function usePointer() {
         world.tapAt.x = (x / innerWidth) * 2 - 1
         world.tapAt.y = -((y / innerHeight) * 2 - 1)
       },
-      () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+      () => isReduced(),
     )
     addEventListener('resize', size)
     addEventListener('pointermove', move, { passive: true })

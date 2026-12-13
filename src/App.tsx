@@ -10,6 +10,7 @@ import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import WorkshopsPage from './pages/WorkshopsPage'
 import { usePauseOffscreen } from './lib/phone'
+import { isReduced } from './lib/motion'
 import { refresh, scrollToTarget, startScroll } from './scroll/smooth'
 import { detectTier, type Tier } from './world/tier'
 
@@ -113,7 +114,7 @@ export default function App() {
   useEffect(() => {
     const html = document.documentElement
     html.classList.toggle('w-on', tier > 0)
-    html.classList.toggle('no-motion', matchMedia('(prefers-reduced-motion: reduce)').matches)
+    html.classList.toggle('no-motion', isReduced())
     if (tier === 0) html.classList.add('w-lit')
     // the hero's copy waits for the logo to gather, at most a few seconds
     const t = setTimeout(() => html.classList.add('w-lit'), tier === 0 ? 0 : 4200)

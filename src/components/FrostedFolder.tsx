@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { Link } from 'react-router'
+import { isReduced, REDUCE } from '../lib/motion'
 
 /*
   Frosted Folder Lookbook (21st.dev, "frosted-folder-lookbook" by kedhar), adapted for House of Ideas:
@@ -237,7 +238,7 @@ const CSS =
   '.ffl-hint:hover{color:#ffd524}' +
   '.ffl-hint:focus-visible{outline:2px solid #ffd524;outline-offset:2px}' +
   '.ffl-hint i{display:block;width:6px;height:6px;background:#ffd524;box-shadow:0 0 10px #ffd524}' +
-  '@media (prefers-reduced-motion:reduce){.ffl-in,.ffl-hint{transition:none}.ffl-open .ffl-sheet:hover .ffl-in{transform:none}}'
+  '@media (prefers-reduced-motion:reduce){html:not(.w-on) .ffl-in,html:not(.w-on) .ffl-hint{transition:none}html:not(.w-on) .ffl-open .ffl-sheet:hover .ffl-in{transform:none}}'
 
 const STYLE = CSS.replace('NOISE_URL', NOISE)
 
@@ -361,10 +362,10 @@ export default function FrostedFolder({
   React.useEffect(() => {
     const el = rootRef.current
     if (!el) return
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    m.current.reduced = mq.matches
+    const mq = window.matchMedia(REDUCE)
+    m.current.reduced = isReduced()
     const onMq = () => {
-      m.current.reduced = mq.matches
+      m.current.reduced = isReduced()
       kick()
     }
     mq.addEventListener('change', onMq)

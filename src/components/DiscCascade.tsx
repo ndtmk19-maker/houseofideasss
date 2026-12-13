@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react'
 import { Link } from 'react-router'
+import { isReduced, REDUCE } from '../lib/motion'
 
 /**
  * Disc Cascade: the club's events as printed discs on a slanted line that climbs out of the page toward you. The disc
@@ -244,7 +245,7 @@ const CSS = `
   .dc-ctl{gap:6px}
   .dc-count{min-width:44px}
 }
-@media (prefers-reduced-motion:reduce){.dc-root .dc-idle{animation:none}.dc-in,.dc-list{animation:none}.dc-tilt,.dc-btn,.dc-menubtn svg{transition:none}}
+@media (prefers-reduced-motion:reduce){html:not(.w-on) .dc-root .dc-idle{animation:none}html:not(.w-on) .dc-in,html:not(.w-on) .dc-list{animation:none}html:not(.w-on) .dc-tilt,html:not(.w-on) .dc-btn,html:not(.w-on) .dc-menubtn svg{transition:none}}
 `
 
 type Props = {
@@ -376,8 +377,8 @@ export default function DiscCascade({
   }, [n])
 
   React.useEffect(() => {
-    const mq = matchMedia('(prefers-reduced-motion: reduce)')
-    const on = () => (E.reduced = mq.matches)
+    const mq = matchMedia(REDUCE)
+    const on = () => (E.reduced = isReduced())
     on()
     mq.addEventListener('change', on)
     return () => mq.removeEventListener('change', on)
