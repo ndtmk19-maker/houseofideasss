@@ -1,6 +1,5 @@
 import * as React from 'react'
 import { Link } from 'react-router'
-import { isReduced, REDUCE } from '../lib/motion'
 
 /*
   Frosted Folder Lookbook (21st.dev, "frosted-folder-lookbook" by kedhar), adapted for House of Ideas:
@@ -237,8 +236,7 @@ const CSS =
   '.ffl-hint{position:absolute;left:0;right:0;margin:0 auto;width:max-content;display:flex;align-items:center;gap:.9em;padding:0 14px;border:0;background:none;cursor:pointer;color:rgba(236,231,243,.7);font-family:var(--font-mono);font-size:11px;line-height:1;letter-spacing:.24em;text-transform:uppercase;transition:color .25s}' +
   '.ffl-hint:hover{color:#ffd524}' +
   '.ffl-hint:focus-visible{outline:2px solid #ffd524;outline-offset:2px}' +
-  '.ffl-hint i{display:block;width:6px;height:6px;background:#ffd524;box-shadow:0 0 10px #ffd524}' +
-  '@media (prefers-reduced-motion:reduce){html:not(.w-on) .ffl-in,html:not(.w-on) .ffl-hint{transition:none}html:not(.w-on) .ffl-open .ffl-sheet:hover .ffl-in{transform:none}}'
+  '.ffl-hint i{display:block;width:6px;height:6px;background:#ffd524;box-shadow:0 0 10px #ffd524}'
 
 const STYLE = CSS.replace('NOISE_URL', NOISE)
 
@@ -280,7 +278,6 @@ export default function FrostedFolder({
     open: defaultOpen,
     raf: 0,
     last: 0,
-    reduced: false,
     mx: 0,
     my: 0,
     tx: 0,
@@ -333,26 +330,20 @@ export default function FrostedFolder({
       const now = performance.now()
       const dt = s.last ? Math.min(100, now - s.last) : 16
       s.last = now
-      let still = true
-      if (s.reduced) {
-        s.S = restState(s.S.prints.length, s.open)
-        s.tx = s.ty = s.vx = s.vy = s.lift = s.vl = 0
-      } else {
-        still = step(s.S, s.open, dt)
-        let left = dt / 1000
-        while (left > 1e-6) {
-          const h = Math.min(left, 0.008)
-          left -= h
-          s.vx += ((s.mx - s.tx) * 70 - s.vx * 11.5) * h
-          s.tx += s.vx * h
-          s.vy += ((s.my - s.ty) * 70 - s.vy * 11.5) * h
-          s.ty += s.vy * h
-          s.vl += ((s.hover - s.lift) * 150 - s.vl * 14) * h
-          s.lift += s.vl * h
-        }
-        if (Math.abs(s.mx - s.tx) > 0.002 || Math.abs(s.my - s.ty) > 0.002 || Math.abs(s.vx) > 0.01 || Math.abs(s.vy) > 0.01) still = false
-        if (Math.abs(s.hover - s.lift) > 0.003 || Math.abs(s.vl) > 0.01) still = false
+      let still = step(s.S, s.open, dt)
+      let left = dt / 1000
+      while (left > 1e-6) {
+        const h = Math.min(left, 0.008)
+        left -= h
+        s.vx += ((s.mx - s.tx) * 70 - s.vx * 11.5) * h
+        s.tx += s.vx * h
+        s.vy += ((s.my - s.ty) * 70 - s.vy * 11.5) * h
+        s.ty += s.vy * h
+        s.vl += ((s.hover - s.lift) * 150 - s.vl * 14) * h
+        s.lift += s.vl * h
       }
+      if (Math.abs(s.mx - s.tx) > 0.002 || Math.abs(s.my - s.ty) > 0.002 || Math.abs(s.vx) > 0.01 || Math.abs(s.vy) > 0.01) still = false
+      if (Math.abs(s.hover - s.lift) > 0.003 || Math.abs(s.vl) > 0.01) still = false
       paint()
       s.raf = still ? 0 : requestAnimationFrame(tick)
     }
@@ -362,13 +353,6 @@ export default function FrostedFolder({
   React.useEffect(() => {
     const el = rootRef.current
     if (!el) return
-    const mq = window.matchMedia(REDUCE)
-    m.current.reduced = isReduced()
-    const onMq = () => {
-      m.current.reduced = isReduced()
-      kick()
-    }
-    mq.addEventListener('change', onMq)
     const ro = new ResizeObserver((entries) => {
       const r = entries[0].contentRect
       if (r.width < 10 || r.height < 10) return
@@ -381,7 +365,6 @@ export default function FrostedFolder({
     const state = m.current
     return () => {
       ro.disconnect()
-      mq.removeEventListener('change', onMq)
       cancelAnimationFrame(state.raf)
       state.raf = 0
     }
@@ -414,7 +397,7 @@ export default function FrostedFolder({
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const s = m.current
-    if (e.pointerType !== 'mouse' || s.reduced) return
+    if (e.pointerType !== 'mouse') return
     const r = e.currentTarget.getBoundingClientRect()
     s.mx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1))
     s.my = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1))
@@ -428,7 +411,7 @@ export default function FrostedFolder({
   }
   const onHover = (v: number) => (e: React.PointerEvent) => {
     const s = m.current
-    if (e.pointerType !== 'mouse' || s.reduced) return
+    if (e.pointerType !== 'mouse') return
     s.hover = s.open ? 0 : v
     kick()
   }

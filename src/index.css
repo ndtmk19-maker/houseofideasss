@@ -113,9 +113,9 @@
     max-width: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    html:not(.w-on) *,
-    html:not(.w-on) *::before,
-    html:not(.w-on) *::after {
+    html:not(.w-on) :not(.ffl-root):not(.ffl-root *),
+    html:not(.w-on) :not(.ffl-root):not(.ffl-root *)::before,
+    html:not(.w-on) :not(.ffl-root):not(.ffl-root *)::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
