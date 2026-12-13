@@ -148,7 +148,7 @@ export const glyphPlacement = (l: Layout): Placement & { height: number } => {
 export function glyph(n: number, count: number, l: Layout, s: GlyphSample, accent: Rgb, door = false): Formation {
   const rnd = random(door ? 91 : 97)
   const pl = glyphPlacement(l)
-  const base = constellation(count, 11)
+  const hw = halfWidth(l)
   const onGlyph = Math.floor(count * (door ? 0.5 : 0.62))
   return build(n, count, (i) => {
     if (i < onGlyph && s.pts.length) {
@@ -158,12 +158,11 @@ export function glyph(n: number, count: number, l: Layout, s: GlyphSample, accen
       const t = Math.min(1, Math.max(0, q.x + 0.5))
       return { p, c: mixRgb(accent, door ? GOLD : [1, 1, 1], door ? t * 0.6 : 0.08 + t * 0.2), a: 1, s: 3.6 + rnd() * 1.4 }
     }
-    // the rest hangs as a faint halo around the shape, a shell the glyph sits inside
-    const b = base[i]
-    const r = 0.55 + rnd() * 0.35
-    const a = rnd() * Math.PI * 2
-    const p = place([Math.cos(a) * r * pl.height * 0.95 + b[2] * 0.05, Math.sin(a) * r * pl.height * 0.8, b[2] * 0.35], pl)
-    return { p, c: mixRgb(VIOLET, accent, rnd() * 0.5), a: 0.22 + rnd() * 0.2, s: 1.2 + rnd() * 1.2 }
+    // the rest scatters across the whole viewport in depth, like VIC ENP's ambient dust
+    const z = 2.5 - rnd() * 18
+    const spread = ((CAM_Z - z) / CAM_Z) * 1.15
+    const p: Vec = [(rnd() - 0.5) * 2 * hw * spread, (rnd() - 0.5) * 2 * HH * spread, z]
+    return { p, c: mixRgb(VIOLET, accent, 0.2 + rnd() * 0.6), a: 0.22 + rnd() * 0.24, s: 1.3 + rnd() * 1.3 }
   })
 }
 
