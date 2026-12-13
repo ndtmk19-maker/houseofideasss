@@ -26,6 +26,8 @@ export type Frame = {
   dim: number
   /** the solid 3D logo's presence, 0..1 */
   solid: number
+  /** the ground under the field: night, or a lift of it on every second department cut */
+  ground: null | { color: string; alpha: number }
 }
 
 export type ScoreIn = {
@@ -40,7 +42,7 @@ export type ScoreIn = {
 const ease = (t: number) => t * t * (3 - 2 * t)
 const span = (p: number, a: number, b: number) => ease(Math.min(1, Math.max(0, (p - a) / (b - a))))
 
-const base: Omit<Frame, 'a' | 'b' | 'mix'> = { stag: 0.3, snap: null, drift: 1, lean: 1, sway: 0, turn: 0, camZ: 14, dim: 1, solid: 0 }
+const base: Omit<Frame, 'a' | 'b' | 'mix'> = { stag: 0.3, snap: null, drift: 1, lean: 1, sway: 0, turn: 0, camZ: 14, dim: 1, solid: 0, ground: null }
 
 export function score(s: ScoreIn): Frame {
   const logoKey: Key = s.ready.logo ? 'logo' : 'cloud'
@@ -65,7 +67,17 @@ export function score(s: ScoreIn): Frame {
       if (i === 0) return { ...base, a: 'tight', b: 'house', mix: span(t, 0, 0.75), stag: 0.5, sway: 1, lean: 0.6, turn: 1 - span(t, 0, 0.6) }
       if (i <= DEPTS.length) {
         const k = `dept-${DEPTS[i - 1]}` as Key
-        return { ...base, a: k, b: k, mix: 1, snap: k, sway: 1, lean: 0.5, drift: 0.55 }
+        return {
+          ...base,
+          a: k,
+          b: k,
+          mix: 1,
+          snap: k,
+          sway: 1,
+          lean: 0.5,
+          drift: 0.55,
+          ground: i % 2 === 0 ? { color: '#1d1629', alpha: 0.72 } : null,
+        }
       }
       const last = `dept-${DEPTS[DEPTS.length - 1]}` as Key
       return { ...base, a: last, b: 'horizon', mix: span(t, 0, 0.9), stag: 0.4, lean: 0.3 }

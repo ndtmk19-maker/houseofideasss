@@ -193,7 +193,7 @@ const cache = new Map<string, Formation>()
 let solid: Solid | null = null
 let glyphGen = 0
 
-const K = { start: -1, age: 0, time: 0, frames: 0, mix: 0, flash: 0, camZ: CAM_Z, lean: 0, sway: new Vector2(), msway: new Vector2(), turn: 0, dim: 1, solid: 0, snap: null as string | null, pulse: -1, layout: '', lit: false }
+const K = { start: -1, age: 0, time: 0, frames: 0, mix: 0, flash: 0, camZ: CAM_Z, lean: 0, sway: new Vector2(), msway: new Vector2(), turn: 0, dim: 1, solid: 0, snap: null as string | null, ground: '', pulse: -1, layout: '', lit: false }
 const T = { par: new Vector2(), tgt: new Vector2(9, 9), at: new Vector2(), hit: new Vector3(), ray: new Raycaster(), plane: new Plane(new Vector3(0, 0, 1), 0), m4: new Matrix4(), e: new Euler(), color: new Color(), gather: '' }
 
 // drei's PerformanceMonitor with World.tsx's settings: 10 averages of 250 ms, 75 % threshold, refresh-rate bounds
@@ -456,6 +456,12 @@ function frame(delta: number) {
   if (p.on || T.par.lengthSq() > 1e-4) {
     T.ray.setFromCamera(T.tgt, camera)
     if (T.ray.ray.intersectPlane(T.plane, T.hit)) u.uPtr.value.set(T.hit.x, T.hit.y)
+  }
+
+  const ground = fr.ground ? `${fr.ground.color}:${fr.ground.alpha}` : ''
+  if (ground !== K.ground) {
+    K.ground = ground
+    gl.setClearColor(T.color.set(fr.ground?.color ?? '#0b0812'), fr.ground?.alpha ?? 0)
   }
 
   const so = solid

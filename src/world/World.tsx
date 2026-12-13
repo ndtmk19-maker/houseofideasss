@@ -248,7 +248,7 @@ function Field({ budget, onReady, onLit }: { budget: 1 | 2; onReady: () => void;
 
   useEffect(() => watchLoop(document, setFrameloop), [setFrameloop])
 
-  const k = useRef({ start: -1, age: 0, time: 0, frames: 0, mix: 0, flash: 0, camZ: CAM_Z, lean: 0, sway: new Vector2(), msway: new Vector2(), turn: 0, dim: 1, solid: 0, snap: null as string | null, pulse: -1, layout: '', lit: false })
+  const k = useRef({ start: -1, age: 0, time: 0, frames: 0, mix: 0, flash: 0, camZ: CAM_Z, lean: 0, sway: new Vector2(), msway: new Vector2(), turn: 0, dim: 1, solid: 0, snap: null as string | null, ground: '', pulse: -1, layout: '', lit: false })
   const tmp = useRef({
     par: new Vector2(),
     tgt: new Vector2(9, 9),
@@ -269,7 +269,7 @@ function Field({ budget, onReady, onLit }: { budget: 1 | 2; onReady: () => void;
     const T = tmp.current
     const s = samples.current
     const dt = Math.min(delta, 0.05)
-    const { camera, size, viewport } = state
+    const { camera, size, viewport, gl } = state
     const l: Layout = { phone: size.width < 768, w: size.width, h: size.height }
 
     // the Spotlight poster: sampled once its source is known, at the peak's count
@@ -412,6 +412,13 @@ function Field({ budget, onReady, onLit }: { budget: 1 | 2; onReady: () => void;
     if (p.on || T.par.lengthSq() > 1e-4) {
       T.ray.setFromCamera(T.tgt, camera)
       if (T.ray.ray.intersectPlane(T.plane, T.hit)) u.uPtr.value.set(T.hit.x, T.hit.y)
+    }
+
+    // the ground steps between night and a lift of it on every second cut, hard, no fade
+    const ground = fr.ground ? `${fr.ground.color}:${fr.ground.alpha}` : ''
+    if (ground !== K.ground) {
+      K.ground = ground
+      gl.setClearColor(T.color.set(fr.ground?.color ?? '#0b0812'), fr.ground?.alpha ?? 0)
     }
 
     // the solid logo: on the same placement and turn as the points that sample it, so the two dissolve into each other
