@@ -3,7 +3,7 @@
 
 export type Tier = 0 | 1 | 2
 
-type Nav = Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number }
+type Nav = Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number; hardwareConcurrency?: number }
 
 /** `?tier=0|1|2` forces a tier, for checks on real phones. */
 export function forcedTier(search: string): Tier | null {
@@ -25,8 +25,12 @@ export function detectTier(): Tier {
   const nav = navigator as Nav
   if (!hasWebGL()) return 0
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || nav.connection?.saveData) return 0
-  if (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) return 1
-  return matchMedia('(max-width: 767px), (pointer: coarse)').matches ? 1 : 2
+  const phone = matchMedia('(max-width: 767px), (pointer: coarse)').matches
+  const lowMem = nav.deviceMemory !== undefined && nav.deviceMemory <= 2
+  const lowCpu = nav.hardwareConcurrency !== undefined && nav.hardwareConcurrency <= 2
+  const slowNet = nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g'
+  if (phone) return lowMem || lowCpu || slowNet ? 0 : 1
+  return lowMem ? 1 : 2
 }
 
 /** Point counts per act on each budget: the hero and close, the department cuts, the photo peak. */
