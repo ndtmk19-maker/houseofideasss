@@ -29,13 +29,15 @@ export function detectTier(): Tier {
     (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const saveData = !!nav.connection?.saveData
-  const lowMem = nav.deviceMemory !== undefined && nav.deviceMemory <= 2
-  const lowCpu = nav.hardwareConcurrency !== undefined && nav.hardwareConcurrency <= 2
-  const slowNet = nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g'
   if (phone) {
-    if (reduced || saveData || lowMem || lowCpu || slowNet) return 0
+    const weakPhoneMem = nav.deviceMemory !== undefined && nav.deviceMemory <= 4
+    const weakPhoneCpu = nav.hardwareConcurrency !== undefined && nav.hardwareConcurrency < 6
+    const slowNet = nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g'
+    if (reduced || saveData || weakPhoneMem || weakPhoneCpu || slowNet) return 0
     return 1
   }
+  const lowMem = nav.deviceMemory !== undefined && nav.deviceMemory <= 2
+  const lowCpu = nav.hardwareConcurrency !== undefined && nav.hardwareConcurrency <= 2
   if (reduced || saveData || lowMem || lowCpu) return 1
   return 2
 }
