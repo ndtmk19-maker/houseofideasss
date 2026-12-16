@@ -1,12 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 // The club's Supabase backend (the same tables houseofideas.club uses: events, workshops, formations, reviews,
-// tutors, guests, sponsors, applicants, eventapplicants, newsletter). Configured through Vite environment variables;
-// without them the site reads its content snapshot and the forms say they are offline instead of failing silently.
-// The client library is only downloaded when it is configured and first needed.
+// tutors, guests, sponsors, applicants, eventapplicants, newsletter). Reads Vite env overrides when set and falls
+// back to the club's public Supabase URL and publishable key so any deployment connects automatically.
+// The client library is only downloaded when first needed.
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || 'https://uptlgxgakoqfrztnfwok.supabase.co'
+const key = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || 'sb_publishable_MbVc5SYas_OkK0bzsrC0Lw_6LGNhz9e'
 
 export const isConfigured = !!(url && key)
 
