@@ -58,12 +58,6 @@ export function Footer() {
       <div className="border-t hairline">
         <div className="shell flex flex-wrap items-center justify-between gap-4 py-5 text-xs text-mute">
           <p>© {new Date().getFullYear()} {CLUB.name}. All rights reserved.</p>
-          <p>
-            Original platform by{' '}
-            <a href="https://github.com/bilelBoulhia" className="underline-offset-4 hover:text-gold hover:underline">
-              Bilel
-            </a>
-          </p>
           <button type="button" onClick={() => scrollToTarget(0)} className="inline-flex items-center gap-2 hover:text-gold">
             Back to top <ArrowUp size={14} />
           </button>
