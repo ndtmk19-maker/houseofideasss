@@ -4,7 +4,6 @@ import { Link } from 'react-router'
 import { ApplicantForm } from '../components/Forms'
 import { Dialog } from '../components/Dialog'
 import type { Workshop } from '../content/snapshot'
-import { cld } from '../lib/cld'
 import { cn } from '../lib/cn'
 import { useClubData } from '../lib/data'
 import { shortDate, year } from '../lib/dates'
@@ -32,7 +31,6 @@ export function WorkshopTable({ items, light = true }: { items: Workshop[]; ligh
                   aria-controls={`ws-${w.id}`}
                   onClick={() => setOpen(isOpen ? null : w.id)}
                   data-badge={w.tutor?.name ? `with ${w.tutor.name}` : undefined}
-                  data-badge-img={w.tutor?.image ? cld(w.tutor.image, 200) : undefined}
                   className={cn(
                     'group grid w-full cursor-pointer grid-cols-[56px_1fr_auto] items-center gap-4 py-5 text-left transition-[padding] duration-500 ease-[var(--ease-out-expo)] md:grid-cols-[90px_1.4fr_1fr_auto] md:gap-8 md:py-7',
                     'hover:pl-3',

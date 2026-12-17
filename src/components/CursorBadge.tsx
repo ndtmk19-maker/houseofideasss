@@ -14,7 +14,6 @@ export function CursorBadge() {
   const x = useMotionValue(0)
   const y = useMotionValue(0)
   const [label, setLabel] = useState<string | null>(null)
-  const [img, setImg] = useState<string | null>(null)
   useEffect(() => {
     let last: string | null = null
     const follow = (e: PointerEvent) => {
@@ -24,7 +23,6 @@ export function CursorBadge() {
       if (next !== last) {
         last = next
         setLabel(next)
-        setImg(el?.dataset.badgeImg ?? null)
       }
       const w = ref.current.offsetWidth
       const h = ref.current.offsetHeight
@@ -41,7 +39,6 @@ export function CursorBadge() {
       style={{ x, y }}
       className={`pointer-events-none fixed top-0 left-0 z-[70] transition-opacity duration-150 [@media(any-hover:none)]:hidden ${label ? 'opacity-100' : 'opacity-0'}`}
     >
-      {img && <img src={img} alt="" className="mb-1 block h-28 w-24 object-cover grayscale-[0.2]" />}
       <span className="block bg-gold px-3 py-1 font-display text-[13px] font-semibold whitespace-nowrap text-ink uppercase">{label}</span>
     </motion.div>
   )
