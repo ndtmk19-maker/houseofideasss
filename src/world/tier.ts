@@ -3,7 +3,7 @@
 
 export type Tier = 0 | 1 | 2
 
-type Nav = Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number; hardwareConcurrency?: number }
+type Nav = Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number; hardwareConcurrency?: number }
 
 /** `?tier=0|1|2` forces a tier, for checks on real phones. */
 export function forcedTier(search: string): Tier | null {
@@ -31,9 +31,7 @@ export function detectTier(): Tier {
     (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const saveData = !!nav.connection?.saveData
-  const slowNet = nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g'
   if (iPhone) {
-    if (saveData || slowNet) return 1
     const shortEdge = Math.min(screen.width, screen.height)
     const highCpu = nav.hardwareConcurrency === undefined || nav.hardwareConcurrency >= 4
     // iPhone 12/13/14/15/16+ (3x Super Retina OLED, >= 390pt) get tier 2; older/LCD/compact iPhones get tier 1.
@@ -42,7 +40,7 @@ export function detectTier(): Tier {
   if (phone) {
     const weakPhoneMem = nav.deviceMemory !== undefined && nav.deviceMemory <= 4
     const weakPhoneCpu = nav.hardwareConcurrency !== undefined && nav.hardwareConcurrency < 6
-    if (saveData || weakPhoneMem || weakPhoneCpu || slowNet) return 0
+    if (weakPhoneMem || weakPhoneCpu) return 0
     return 1
   }
   const lowMem = nav.deviceMemory !== undefined && nav.deviceMemory <= 2
