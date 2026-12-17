@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { isReduced } from '../../lib/motion'
 import { world } from '../store'
 
 // World.tsx's usePointer with ripple.ts's watchTaps and ring, for the phone's main-thread host. A copy rather than an
@@ -75,7 +76,7 @@ export function usePointer() {
         world.tapAt.x = (x / innerWidth) * 2 - 1
         world.tapAt.y = -((y / innerHeight) * 2 - 1)
       },
-      () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+      () => isReduced(),
     )
     addEventListener('resize', size)
     addEventListener('pointermove', move, { passive: true })

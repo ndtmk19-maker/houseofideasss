@@ -1,10 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import { PHONE } from './phone'
 
-// From VIC ENP `src/lib/motion.ts`: live, so the acts swap to their still compositions when the OS setting changes.
-// Laptops/desktops (!PHONE) keep UI and 3D animations running in tier 1+ even when Windows disables window animations.
+// System reduced-motion is ignored across active desktop and phone tiers so UI animations always play cleanly.
 export const REDUCE = '(prefers-reduced-motion: reduce)'
-export const isReduced = () => PHONE && matchMedia(REDUCE).matches
+export const isReduced = () => false
 
 export function useReducedMotion() {
   return useSyncExternalStore(
