@@ -9,7 +9,7 @@ import EventsPage from './pages/EventsPage'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import WorkshopsPage from './pages/WorkshopsPage'
-import { usePauseOffscreen } from './lib/phone'
+import { PHONE, usePauseOffscreen } from './lib/phone'
 import { isReduced } from './lib/motion'
 import { refresh, scrollToTarget, startScroll } from './scroll/smooth'
 import { detectTier, type Tier } from './world/tier'
@@ -108,7 +108,7 @@ function Routed({ tier }: { tier: Tier }) {
 
 export default function App() {
   const [tier, setTier] = useState<Tier>(TIER)
-  const [offscreen, setOffscreen] = useState(TIER === 1 && OFFSCREEN)
+  const [offscreen, setOffscreen] = useState((PHONE ? TIER > 0 : TIER === 1) && OFFSCREEN)
   const [mount, setMount] = useState(false)
 
   useEffect(() => {
@@ -120,7 +120,7 @@ export default function App() {
     const t = setTimeout(() => html.classList.add('w-lit'), tier === 0 ? 0 : 4200)
     const raf = requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        if (tier === 1 && offscreen && !earlyWorker) earlyWorker = spawnWorld()
+        if ((PHONE ? tier > 0 : tier === 1) && offscreen && !earlyWorker) earlyWorker = spawnWorld()
         setMount(true)
       }),
     )
