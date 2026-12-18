@@ -42,7 +42,7 @@ Its architecture separates a fixed, lazy-loaded Three.js background world from a
     <td width="50%" align="center">
       <img src="docs/readme/events-folder.png" alt="Interactive Frosted Folder Events Lookbook" />
       <br />
-      <strong>Events Archive</strong> — Spring-physics frosted plastic folder that unclips, swings open 180°, and fans out event posters over the horizon
+      <strong>Events Archive</strong> — Frosted plastic archive folder over the particle horizon that unclips, swings open 180°, and fans out events when clicked
     </td>
   </tr>
   <tr>
