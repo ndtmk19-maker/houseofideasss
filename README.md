@@ -40,7 +40,7 @@ Its architecture separates a fixed, lazy-loaded Three.js background world from a
       <strong>Departments Stage</strong> — Pinned cuts with full-screen ambient particles, department-tinted WebGL backgrounds, and morphing 3D glyphs
     </td>
     <td width="50%" align="center">
-      <img src="docs/readme/events-folder.png" alt="Interactive Frosted Folder Events Lookbook" />
+      <img src="docs/readme/events-folder-closed.png" alt="Interactive Frosted Folder Events Lookbook" />
       <br />
       <strong>Events Archive</strong> — Frosted plastic archive folder over the particle horizon that unclips, swings open 180°, and fans out events when clicked
     </td>
